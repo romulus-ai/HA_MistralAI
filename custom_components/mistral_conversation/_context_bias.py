@@ -45,6 +45,14 @@ def build_context_bias(
     return terms[:limit], max(len(terms) - limit, 0)
 
 
+def count_context_bias(
+    own_terms: Iterable[Any], home_names: Iterable[Any]
+) -> tuple[int, int]:
+    """How many own terms there are, and how many home names come on top."""
+    seen: set[str] = set()
+    return len(_clean(own_terms, seen)), len(_clean(home_names, seen))
+
+
 def _sorted(names: set[str]) -> list[str]:
     return sorted(names, key=str.casefold)
 

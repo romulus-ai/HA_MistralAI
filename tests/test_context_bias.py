@@ -15,6 +15,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.mistral_conversation._context_bias import (
     async_home_names,
     build_context_bias,
+    count_context_bias,
 )
 
 # ---------------------------------------------------------------------------
@@ -61,6 +62,10 @@ def test_limit_also_cuts_own_terms() -> None:
     terms, left_out = build_context_bias(own, ["Keuken"], 100)
     assert terms == own[:100]
     assert left_out == 51
+
+
+def test_counts_do_not_count_a_home_name_twice() -> None:
+    assert count_context_bias(["Serre", " ", "Hue Go"], ["serre", "Keuken"]) == (2, 1)
 
 
 # ---------------------------------------------------------------------------

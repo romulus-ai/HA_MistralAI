@@ -5,6 +5,9 @@ from unittest.mock import patch
 
 import pytest
 from homeassistant import config_entries
+from homeassistant.components.homeassistant.exposed_entities import (
+    async_expose_entity,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -428,6 +431,36 @@ async def test_emptied_context_terms_stay_empty(
     await _options(hass, entry, "ministral-8b-latest", {})
     await hass.async_block_till_done()
     assert "stt_context_terms" not in entry.options
+
+
+async def test_context_bias_counts_are_shown(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
+    """Home names count even while that option is off: room for own terms."""
+    hass.states.async_set("light.lamp", "on", {"friendly_name": "Leselampe"})
+    async_expose_entity(hass, "conversation", "light.lamp", True)
+    await _set_options(
+        hass, setup_integration, stt_context_terms=["Nachtlicht"], stt_context_limit=1
+    )
+    result = await _options(hass, setup_integration, "ministral-8b-latest")
+    assert result["description_placeholders"] == {
+        "own_terms": "1",
+        "home_names": "1",
+        "total_terms": "2",
+        "limit": "1",
+        "free_terms": "0",
+        "left_out_terms": "1",
+    }
+
+
+async def test_context_bias_counts_with_defaults(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
+    result = await _options(hass, setup_integration, "ministral-8b-latest")
+    placeholders = result["description_placeholders"]
+    assert placeholders["own_terms"] == "0"
+    assert placeholders["limit"] == "100"
+    assert placeholders["left_out_terms"] == "0"
 
 
 @pytest.mark.parametrize("limit", [0, 1001])

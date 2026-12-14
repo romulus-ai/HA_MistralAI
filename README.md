@@ -414,7 +414,10 @@ come out spelled right. Set it under **Configure** (second step):
   to Assist and their aliases, and the areas and floors they are in.
 - **Maximum terms** (default 100): applies to all terms together. Your own terms come
   first, then aliases, areas, floors and finally entity names; whatever is over the
-  limit is left out.
+  limit is left out. The help text of this field shows the current numbers: your own
+  terms, the names from your home (counted even while that option is off), and how many
+  places are free or left out. They come from the saved settings, so open the options
+  again after saving to see the new numbers.
 
 Things to know:
 
