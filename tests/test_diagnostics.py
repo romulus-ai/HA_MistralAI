@@ -36,6 +36,20 @@ async def test_diagnostics_content(
     assert diag["voices_loaded"] == 2
 
 
+async def test_diagnostics_shows_only_the_number_of_own_context_terms(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
+    entry = setup_integration
+    hass.config_entries.async_update_entry(
+        entry, options={"stt_context_terms": ["Lotte", "Kinderzimmer"]}
+    )
+    await hass.async_block_till_done()
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    assert diag["entry"]["options"]["stt_context_terms"] == "**REDACTED**"
+    assert diag["stt_context_terms"] == 2
+    assert "Lotte" not in str(diag)
+
+
 async def test_diagnostics_never_contains_api_key(
     hass: HomeAssistant, setup_integration: MockConfigEntry
 ) -> None:

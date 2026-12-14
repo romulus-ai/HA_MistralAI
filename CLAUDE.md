@@ -15,6 +15,7 @@ custom_components/mistral_conversation/
   conversation.py  conversation entity, chat_log conversion, SSE parser, web search
   ai_task.py       AI Task entity (generate_data, image attachments)
   stt.py           Voxtral STT entity
+  _context_bias.py STT context bias: own terms + names from the home, with one limit
   tts.py           TTS entity: batch (mp3) and pipelined streaming (wav)
   _streaming.py    stdlib-only helpers: sentence splitter, TTS SSE parser
   config_flow.py   config flow, reauth, reconfigure, two-step options flow
@@ -70,6 +71,7 @@ Write it in English, with: the problem, what changed (plain language, no jargon)
 - Tool schemas: HA 2026.9+ uses `probatio`. Use `_schema_to_openapi()` (probatio first, voluptuous_openapi fallback, always returns a dict).
 - Mistral's built-in `web_search` tool is rejected by `/v1/chat/completions`; it only works via the Agents/Conversations API. That is why web search is a synthetic function tool serviced by the integration.
 - STT language comes from `metadata.language` (the voice pipeline), not from an integration option.
+- STT `context_bias` is a repeated multipart field, one per entry. Voxtral 3 has no fixed number of entries; they share the 65,536-token context with the audio, and a request over it fails with HTTP 400 (nothing is cut). Entity aliases in HA 2026.10 also hold a `COMPUTED_NAME` marker; skip it.
 - `GET /v2/audio/voices` uses cursor pagination (`page_size`/`page_token`, following `next_page_token`). Synthesis uses the voice `id` (UUID); preset slugs also work. Voice labels use `type`, `slug` and `languages`, and language matches are listed first without hiding other voices.
 - Streaming TTS is WAV 24 kHz / 16-bit / mono; per-sentence requests are stitched into one stream (one RIFF header, then raw PCM).
 

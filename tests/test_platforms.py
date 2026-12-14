@@ -4,10 +4,14 @@ from __future__ import annotations
 import io
 import json
 import wave
+from unittest.mock import patch
 
 import pytest
 import voluptuous as vol
 from homeassistant.components import ai_task, conversation, stt, tts
+from homeassistant.components.homeassistant.exposed_entities import (
+    async_expose_entity,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import intent, selector
 from homeassistant.setup import async_setup_component
@@ -112,6 +116,7 @@ async def test_stt_transcribes(
     else:
         assert "language" not in fields
     assert "timestamp_granularities" not in fields
+    assert "context_bias" not in fields
     with wave.open(io.BytesIO(fields["file"]), "rb") as audio_file:
         assert audio_file.getparams()[:3] == (1, 2, 16000)
         assert audio_file.readframes(160) == bytes(320)
@@ -170,6 +175,149 @@ async def test_stt_error_log_names_the_model(
     result = await _transcribe(hass)
     assert result.result is stt.SpeechResultState.ERROR
     assert "(model=voxtral-mini-transcribe-3-0)" in caplog.text
+
+
+# ---------------------------------------------------------------------------
+# Context bias (MA-18)
+# ---------------------------------------------------------------------------
+
+
+def _context_bias(call) -> list[str]:
+    """The context_bias entries of one recorded multipart request."""
+    return [
+        value for options, _, value in call[2]._fields if options["name"] == "context_bias"
+    ]
+
+
+async def _set_stt_options(hass: HomeAssistant, entry: MockConfigEntry, **options) -> None:
+    hass.config_entries.async_update_entry(entry, options=options)
+    await hass.async_block_till_done()
+
+
+async def test_stt_sends_own_terms_then_home_names(
+    hass: HomeAssistant,
+    setup_integration: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    hass.states.async_set("light.lamp", "on", {"friendly_name": "Leselampe"})
+    async_expose_entity(hass, "conversation", "light.lamp", True)
+    await _set_stt_options(
+        hass,
+        setup_integration,
+        stt_context_terms=["Nachtlicht", "Hue Go"],
+        stt_context_home=True,
+    )
+    aioclient_mock.post(
+        f"{BASE}/audio/transcriptions", text=load_fixture("transcription.json")
+    )
+    result = await _transcribe(hass)
+    assert result.result is stt.SpeechResultState.SUCCESS
+    assert _context_bias(aioclient_mock.mock_calls[-1]) == [
+        "Nachtlicht",
+        "Hue Go",
+        "Leselampe",
+    ]
+
+
+async def test_stt_home_names_off_sends_own_terms_only(
+    hass: HomeAssistant,
+    setup_integration: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    hass.states.async_set("light.lamp", "on", {"friendly_name": "Leselampe"})
+    async_expose_entity(hass, "conversation", "light.lamp", True)
+    await _set_stt_options(hass, setup_integration, stt_context_terms=["Nachtlicht"])
+    aioclient_mock.post(
+        f"{BASE}/audio/transcriptions", text=load_fixture("transcription.json")
+    )
+    await _transcribe(hass)
+    assert _context_bias(aioclient_mock.mock_calls[-1]) == ["Nachtlicht"]
+
+
+async def test_stt_context_bias_respects_the_limit(
+    hass: HomeAssistant,
+    setup_integration: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    await _set_stt_options(
+        hass,
+        setup_integration,
+        stt_context_terms=["eins", "zwei", "drei"],
+        stt_context_limit=2.0,
+    )
+    aioclient_mock.post(
+        f"{BASE}/audio/transcriptions", text=load_fixture("transcription.json")
+    )
+    await _transcribe(hass)
+    assert _context_bias(aioclient_mock.mock_calls[-1]) == ["eins", "zwei"]
+
+
+async def test_stt_context_bias_is_sent_again_after_a_rate_limit(
+    hass: HomeAssistant,
+    setup_integration: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    await _set_stt_options(hass, setup_integration, stt_context_terms=["Nachtlicht"])
+    replies = [
+        AiohttpClientMockResponse(
+            "post", BASE, status=429, headers={"Retry-After": "0"}
+        ),
+        AiohttpClientMockResponse(
+            "post", BASE, text=load_fixture("transcription.json")
+        ),
+    ]
+
+    async def respond(method, url, data):
+        return replies.pop(0)
+
+    aioclient_mock.post(f"{BASE}/audio/transcriptions", side_effect=respond)
+    result = await _transcribe(hass)
+    assert result.result is stt.SpeechResultState.SUCCESS
+    calls = [c for c in aioclient_mock.mock_calls if str(c[1]).endswith("/transcriptions")]
+    assert len(calls) == 2
+    assert [_context_bias(c) for c in calls] == [["Nachtlicht"], ["Nachtlicht"]]
+
+
+async def test_stt_home_names_failure_still_transcribes(
+    hass: HomeAssistant,
+    setup_integration: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    await _set_stt_options(
+        hass, setup_integration, stt_context_terms=["Nachtlicht"], stt_context_home=True
+    )
+    aioclient_mock.post(
+        f"{BASE}/audio/transcriptions", text=load_fixture("transcription.json")
+    )
+    with patch(
+        "custom_components.mistral_conversation.stt.async_home_names",
+        side_effect=RuntimeError("registry broken"),
+    ):
+        result = await _transcribe(hass)
+    assert result.result is stt.SpeechResultState.SUCCESS
+    assert _context_bias(aioclient_mock.mock_calls[-1]) == ["Nachtlicht"]
+    assert "could not collect the names from your home" in caplog.text
+
+
+async def test_stt_error_log_names_the_context_bias_count(
+    hass: HomeAssistant,
+    setup_integration: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A 400 for a too long list shows how many entries were sent."""
+    await _set_stt_options(
+        hass, setup_integration, stt_context_terms=["Nachtlicht", "Hue Go"]
+    )
+    aioclient_mock.post(
+        f"{BASE}/audio/transcriptions",
+        status=400,
+        text='{"message": "maximum context length"}',
+    )
+    result = await _transcribe(hass)
+    assert result.result is stt.SpeechResultState.ERROR
+    assert "(model=voxtral-mini-transcribe-3-0 context_bias=2)" in caplog.text
 
 
 def _sequence(*bodies: str):

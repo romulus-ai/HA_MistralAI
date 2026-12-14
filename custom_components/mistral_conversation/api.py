@@ -482,9 +482,17 @@ class MistralClient:
         )
 
     def transcribe(
-        self, data_factory: Callable[[], aiohttp.FormData], *, model: str
+        self,
+        data_factory: Callable[[], aiohttp.FormData],
+        *,
+        model: str,
+        context_bias: int = 0,
     ) -> AbstractAsyncContextManager[Any]:
-        """Speech-to-text upload (multipart)."""
+        """Speech-to-text upload (multipart); *context_bias* is the entry count."""
+        log_context = f"model={model}"
+        if context_bias:
+            # A 400 "maximum context length" means the list is too long.
+            log_context += f" context_bias={context_bias}"
         return self.request(
             "post",
             "/audio/transcriptions",
@@ -492,7 +500,7 @@ class MistralClient:
             source="stt",
             multipart=True,
             data_factory=data_factory,
-            log_context=f"model={model}",
+            log_context=log_context,
         )
 
     async def list_voices(

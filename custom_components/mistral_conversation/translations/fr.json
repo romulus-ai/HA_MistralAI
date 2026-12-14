@@ -68,6 +68,9 @@
           "web_search": "Activer la recherche sur le web (Beta)",
           "web_search_mode": "Routage de la recherche web",
           "web_search_trigger": "Phrases déclencheurs de recherche web (facultatif)",
+          "stt_context_terms": "Reconnaissance vocale : termes personnels",
+          "stt_context_home": "Reconnaissance vocale : utiliser les noms de ma maison",
+          "stt_context_limit": "Reconnaissance vocale : nombre maximum de termes",
           "tts_mode": "Mode de synthèse vocale (TTS)",
           "tts_gain_db": "Augmentation du volume de la synthèse vocale"
         },
@@ -79,6 +82,9 @@
           "web_search": "Quand activé, l'IA peut chercher sur internet pour des informations à jour. Utilise l'API Agents de Mistral (beta). Requiert un modèle qui prend en charge les agents (mistral-medium-latest ou mistral-large-latest).",
           "web_search_mode": "« Laisser le modèle décider » (recommandé) : l'IA ne recherche que lorsqu'elle en a besoin et peut toujours contrôler vos appareils dans le même tour. « Toujours rechercher » : chaque requête passe par l'API Agents — plus lent, et le contrôle des appareils ne fonctionne pas dans ce cas.",
           "web_search_trigger": "Facultatif. Phrases séparées par des virgules, par exemple « recherche, cherche en ligne, google ». Si renseigné, cela prime sur le mode de routage : seules les commandes commençant par l'une de ces phrases lancent une recherche web (la phrase est retirée de la requête) ; toutes les autres ne recherchent jamais. Laissez vide pour laisser le mode de routage décider.",
+          "stt_context_terms": "Facultatif. Mots, noms ou phrases courtes que la reconnaissance vocale doit attendre et bien orthographier, un par entrée. Exemples : chambre des enfants, veilleuse, Hue Go, ou une phrase comme « Commandes vocales pour une maison connectée ». Ils sont envoyés avant les noms de votre maison. N'ajoutez que les termes souvent mal compris : une longue liste peut favoriser les erreurs de reconnaissance.",
+          "stt_context_home": "Envoie aussi les noms connus d'Assist : les entités exposées à Assist avec leurs alias, ainsi que leurs pièces et étages. Les alias, pièces et étages passent en premier, puis les noms des entités. Les noms sont envoyés à Mistral à chaque reconnaissance vocale.",
+          "stt_context_limit": "Nombre maximum de termes envoyés : d'abord vos termes personnels, puis les noms de votre maison. Au-delà de la limite, le reste est retiré, en commençant par les noms d'entités. Mistral n'a pas de limite fixe, mais les termes partagent l'espace du modèle avec l'audio, et plus de termes rendent les erreurs de reconnaissance plus probables.",
           "tts_mode": "Streaming : faible latence avec WAV en SSE et pipelining par phrase. Batch : une seule requête mp3, latence plus élevée mais réponses plus petites bien mises en cache. Le service tts.speak utilise toujours le mode batch.",
           "tts_gain_db": "Augmente le volume des réponses parlées. 0 = inchangé. À utiliser si la voix de Mistral est trop faible par rapport aux autres voix. Les passages forts sont limités en douceur ; des valeurs très élevées peuvent donc sonner écrasées."
         }

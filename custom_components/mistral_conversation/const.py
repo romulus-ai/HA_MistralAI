@@ -7,6 +7,9 @@ DOMAIN = "mistral_conversation"
 # ---------------------------------------------------------------------------
 CONF_MODEL = "model"
 CONF_STT_MODEL = "stt_model"
+CONF_STT_CONTEXT_TERMS = "stt_context_terms"
+CONF_STT_CONTEXT_HOME = "stt_context_home"
+CONF_STT_CONTEXT_LIMIT = "stt_context_limit"
 CONF_PROMPT = "prompt"
 CONF_MAX_TOKENS = "max_tokens"
 CONF_TEMPERATURE = "temperature"
@@ -140,6 +143,17 @@ STT_MODELS = [
     "voxtral-mini-transcribe-3-0",  # Fast and cheap; supports every offline feature
     "voxtral-small-transcribe-3-0",  # Most accurate; Public Preview, slightly pricier
 ]
+
+# Context bias (MA-18): terms Voxtral should spell right, sent as repeated
+# `context_bias` form fields. Voxtral 3 has no fixed number of entries; they
+# share the model's context (65,536 tokens) with the audio, and a request over
+# it fails with HTTP 400. The user's limit applies to all entries together:
+# own terms first, then names from the home.
+DEFAULT_STT_CONTEXT_HOME = False
+DEFAULT_STT_CONTEXT_LIMIT = 100
+STT_CONTEXT_LIMIT_MAX = 1000
+# Longer entries are cut: a pasted paragraph should not eat the context.
+STT_CONTEXT_TERM_MAX_CHARS = 200
 
 # ---------------------------------------------------------------------------
 # TTS
