@@ -6,6 +6,10 @@ Versions before 2026.05 used `vX.Y.Z` numbering; from 2026.05 on the format is `
 
 
 ### Unreleased
+
+---
+
+### 2026.12.01 — 2026-12-14
 - **Changed:** the minimum Home Assistant version is now **2026.10.0** (Python 3.14). CI tests only against 2026.10.
 - **Added:** German translation. The setup and options dialogs, the repair notifications and the spoken error messages are now also in German (a voice assistant set to German speaks the errors in German).
 - **Added:** context bias for speech recognition: Voxtral can be told which words to expect, so names come out spelled right. Three new options in the second step: *own terms* (one word, name or short sentence per entry), *use names from my home* (off by default; the entities exposed to Assist with their aliases, and their areas and floors) and *maximum terms* (default 100, up to 1000, for all terms together; own terms come first). The help text of *maximum terms* shows the current numbers (own terms, names from the home, free places, left out), so you can see whether own terms still fit before switching the home names on. The diagnostics download shows only the number of own terms. A failed transcription names the number of terms in the log. Closes #60.
