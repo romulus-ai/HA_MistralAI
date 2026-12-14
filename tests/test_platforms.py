@@ -57,6 +57,24 @@ async def test_conversation_rate_limit_is_spoken(
     )
 
 
+async def test_conversation_rate_limit_is_spoken_in_german(
+    hass: HomeAssistant,
+    setup_integration: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    aioclient_mock.post(
+        f"{BASE}/chat/completions", status=429, headers={"Retry-After": "0"}
+    )
+    result = await conversation.async_converse(
+        hass, "hallo", None, None, "de", agent_id=AGENT
+    )
+    assert result.response.response_type is intent.IntentResponseType.ERROR
+    assert (
+        result.response.speech["plain"]["speech"]
+        == "Mistral hat die Anfrage wegen eines Limits abgelehnt. Wenn das öfter passiert, prüfe dein Mistral-Abo."
+    )
+
+
 async def test_tts_batch_returns_mp3(
     hass: HomeAssistant,
     setup_integration: MockConfigEntry,
