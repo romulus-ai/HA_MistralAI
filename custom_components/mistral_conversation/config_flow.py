@@ -15,6 +15,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import llm, selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from ._context_bias import async_home_names, count_context_bias
 from .api import MistralClient
 from .const import (
     API_REGIONS,
@@ -23,6 +24,9 @@ from .const import (
     CONF_MAX_TOKENS,
     CONF_MODEL,
     CONF_PROMPT,
+    CONF_STT_CONTEXT_HOME,
+    CONF_STT_CONTEXT_LIMIT,
+    CONF_STT_CONTEXT_TERMS,
     CONF_STT_MODEL,
     CONF_TEMPERATURE,
     CONF_TTS_GAIN_DB,
@@ -34,6 +38,8 @@ from .const import (
     DEFAULT_MAX_TOKENS,
     DEFAULT_MODEL,
     DEFAULT_PROMPT,
+    DEFAULT_STT_CONTEXT_HOME,
+    DEFAULT_STT_CONTEXT_LIMIT,
     DEFAULT_STT_MODEL,
     DEFAULT_TEMPERATURE,
     DEFAULT_TTS_GAIN_DB,
@@ -42,6 +48,7 @@ from .const import (
     DEFAULT_WEB_SEARCH_MODE,
     DEFAULT_WEB_SEARCH_TRIGGER,
     DOMAIN,
+    STT_CONTEXT_LIMIT_MAX,
     STT_MODELS,
     TTS_GAIN_DB_MAX,
     TTS_MODES,
@@ -381,6 +388,35 @@ class MistralOptionsFlow(config_entries.OptionsFlow):
                 }
             )
 
+        # ── STT context bias (MA-18) ──────────────────────────
+        # Own terms are a suggested value, not a default: an emptied list
+        # must be saved as empty, not refilled with the old terms.
+        schema[
+            vol.Optional(
+                CONF_STT_CONTEXT_TERMS,
+                description={"suggested_value": opts.get(CONF_STT_CONTEXT_TERMS, [])},
+            )
+        ] = selector.TextSelector(selector.TextSelectorConfig(multiple=True))
+        schema[
+            vol.Optional(
+                CONF_STT_CONTEXT_HOME,
+                default=opts.get(CONF_STT_CONTEXT_HOME, DEFAULT_STT_CONTEXT_HOME),
+            )
+        ] = selector.BooleanSelector()
+        schema[
+            vol.Optional(
+                CONF_STT_CONTEXT_LIMIT,
+                default=opts.get(CONF_STT_CONTEXT_LIMIT, DEFAULT_STT_CONTEXT_LIMIT),
+            )
+        ] = selector.NumberSelector(
+            selector.NumberSelectorConfig(
+                min=1,
+                max=STT_CONTEXT_LIMIT_MAX,
+                step=1,
+                mode=selector.NumberSelectorMode.BOX,
+            )
+        )
+
         # ── TTS mode (stream vs batch) ────────────────────────
         # 'stream' uses Mistral's SSE WAV endpoint with sentence
         # pipelining for low time-to-first-audio. 'batch' issues a
@@ -417,4 +453,29 @@ class MistralOptionsFlow(config_entries.OptionsFlow):
             )
         )
 
-        return self.async_show_form(step_id="settings", data_schema=vol.Schema(schema))
+        return self.async_show_form(
+            step_id="settings",
+            data_schema=vol.Schema(schema),
+            description_placeholders=self._context_bias_counts(),
+        )
+
+    def _context_bias_counts(self) -> dict[str, str]:
+        """Term counts for the help text of the limit (saved settings).
+
+        Home names are counted even while that option is off, so the user
+        can see whether own terms still fit before switching it on.
+        """
+        opts = self.config_entry.options
+        own, home = count_context_bias(
+            opts.get(CONF_STT_CONTEXT_TERMS, []), async_home_names(self.hass)
+        )
+        limit = int(opts.get(CONF_STT_CONTEXT_LIMIT, DEFAULT_STT_CONTEXT_LIMIT))
+        total = own + home
+        return {
+            "own_terms": str(own),
+            "home_names": str(home),
+            "total_terms": str(total),
+            "limit": str(limit),
+            "free_terms": str(max(limit - total, 0)),
+            "left_out_terms": str(max(total - limit, 0)),
+        }

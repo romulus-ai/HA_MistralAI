@@ -68,6 +68,9 @@
           "web_search": "Webzoeken inschakelen (Beta)",
           "web_search_mode": "Webzoeken-routering",
           "web_search_trigger": "Triggerwoorden voor webzoeken (optioneel)",
+          "stt_context_terms": "Spraakherkenning: eigen termen",
+          "stt_context_home": "Spraakherkenning: namen uit mijn huis gebruiken",
+          "stt_context_limit": "Spraakherkenning: maximaal aantal termen",
           "tts_mode": "Tekst-naar-spraak modus",
           "tts_gain_db": "Volumeverhoging tekst-naar-spraak"
         },
@@ -79,6 +82,9 @@
           "web_search": "Als ingeschakeld kan de AI het web doorzoeken voor actuele informatie. Gebruikt Mistral's Conversations API (beta). Vereist een model dat agents ondersteunt (mistral-medium-latest of mistral-large-latest).",
           "web_search_mode": "'Laat het model beslissen' (aanbevolen): de AI zoekt alleen wanneer dat nodig is en kan in dezelfde opdracht nog steeds je apparaten bedienen. 'Altijd zoeken': elke opdracht gaat via de Conversations API — langzamer, en apparaatbesturing werkt dan niet.",
           "web_search_trigger": "Optioneel. Door komma's gescheiden zinnen, bijvoorbeeld 'zoek op, zoek online, google'. Als dit is ingevuld, gaat dit vóór de routering: alleen opdrachten die met zo'n zin beginnen zoeken op het web (de zin zelf wordt uit de zoekopdracht gehaald), alle andere opdrachten zoeken nooit. Laat leeg om de routering te laten beslissen.",
+          "stt_context_terms": "Optioneel. Woorden, namen of korte zinnen die de spraakherkenning moet verwachten en goed moet spellen, één per regel. Voorbeelden: kinderkamer, nachtlampje, Hue Go, of een zin als 'Spraakopdrachten voor een slim huis'. Ze worden vóór de namen uit je huis meegestuurd. Voeg alleen termen toe die vaak verkeerd worden verstaan: een lange lijst kan verkeerde herkenningen waarschijnlijker maken.",
+          "stt_context_home": "Stuur ook de namen mee die Assist kent: de entiteiten die met Assist gedeeld zijn, met hun aliassen, en hun ruimtes en verdiepingen. Aliassen, ruimtes en verdiepingen komen eerst, daarna de namen van entiteiten. De namen gaan bij elke spraakherkenning naar Mistral.",
+          "stt_context_limit": "Hoeveel termen maximaal worden meegestuurd: eerst je eigen termen, dan de namen uit je huis. Boven de grens valt de rest weg, eerst de namen van entiteiten. Mistral heeft geen vaste grens, maar de termen delen de ruimte van het model met de audio, en meer termen maken verkeerde herkenningen waarschijnlijker. Op dit moment: {own_terms} eigen termen en {home_names} namen uit je huis (ook geteld als die optie uit staat), samen {total_terms} bij een grens van {limit}: {free_terms} vrij, {left_out_terms} vallen weg. De aantallen komen uit de opgeslagen instellingen; open de opties na het opslaan opnieuw om ze bij te werken.",
           "tts_mode": "Streaming: lage latentie via SSE WAV met pipelining per zin. Batch: één enkele mp3-aanvraag, hogere latentie maar kleinere antwoorden cachen goed. De tts.speak service gebruikt altijd batch.",
           "tts_gain_db": "Verhoog het volume van gesproken antwoorden. 0 = ongewijzigd. Gebruik dit als de stem van Mistral te zacht is naast andere stemmen. Luide delen worden zacht begrensd, dus zeer hoge waarden kunnen samengedrukt klinken."
         }

@@ -11,9 +11,11 @@ from homeassistant.loader import async_get_integration
 
 from . import MistralConfigEntry
 from ._models import model_available
-from .const import CONF_MODEL, DEFAULT_MODEL, DOMAIN
+from .const import CONF_MODEL, CONF_STT_CONTEXT_TERMS, DEFAULT_MODEL, DOMAIN
 
 TO_REDACT = {CONF_API_KEY}
+# Own context bias terms can hold names of people; only their number is shown.
+OPTIONS_TO_REDACT = {CONF_STT_CONTEXT_TERMS}
 REDACTED = "**REDACTED**"
 
 
@@ -37,8 +39,9 @@ async def async_get_config_entry_diagnostics(
     return {
         "entry": {
             "data": async_redact_data(dict(entry.data), TO_REDACT),
-            "options": dict(entry.options),
+            "options": async_redact_data(dict(entry.options), OPTIONS_TO_REDACT),
         },
+        "stt_context_terms": len(entry.options.get(CONF_STT_CONTEXT_TERMS) or []),
         "versions": {
             "home_assistant": HA_VERSION,
             "integration": str(integration.version),

@@ -68,6 +68,9 @@
           "web_search": "Enable web search (Beta)",
           "web_search_mode": "Web search routing",
           "web_search_trigger": "Web search trigger phrases (optional)",
+          "stt_context_terms": "Speech recognition: own terms",
+          "stt_context_home": "Speech recognition: use names from my home",
+          "stt_context_limit": "Speech recognition: maximum terms",
           "tts_mode": "Text-to-speech mode",
           "tts_gain_db": "Text-to-speech volume boost"
         },
@@ -79,6 +82,9 @@
           "web_search": "When enabled, the AI can search the web for up-to-date information. Uses Mistral's Conversations API (beta). Requires a model that supports agents (mistral-small-latest, mistral-medium-latest or mistral-large-latest). See 'Web search routing' below — the 'Always search' option sends every request through the slower Conversations API and disables device control for those turns.",
           "web_search_mode": "'Let the model decide' (recommended): the AI searches only when it decides it needs to, and can still control your devices in the same turn. 'Always search': every request goes through the Conversations API — slower, and device control does not work on those turns.",
           "web_search_trigger": "Optional. Comma-separated phrases, for example 'search for, look up, google'. When set, these take precedence over the routing mode: only commands starting with one of these phrases search the web (the phrase itself is removed from the query), and all other commands never search. Leave empty to let the routing mode decide.",
+          "stt_context_terms": "Optional. Words, names or short sentences that speech recognition should expect and spell correctly, one per entry. Examples: kids' room, night light, Hue Go, or a sentence such as 'Voice commands for a smart home'. They are sent before the names from your home. Only add terms that are often misheard: a long list can make wrong matches more likely.",
+          "stt_context_home": "Also send the names Assist knows: the entities exposed to Assist with their aliases, and their areas and floors. Aliases, areas and floors come first, then entity names. The names are sent to Mistral with every speech recognition request.",
+          "stt_context_limit": "How many terms are sent at most: your own terms first, then the names from your home. Above the limit the rest is left out, entity names first. Mistral has no fixed limit, but the terms share the model's room with the audio, and more terms make wrong matches more likely. Right now: {own_terms} own terms and {home_names} names from your home (counted even while that option is off), together {total_terms} for a limit of {limit}: {free_terms} free, {left_out_terms} left out. The numbers come from the saved settings; open the options again after saving to update them.",
           "tts_mode": "Stream: low-latency SSE WAV with sentence-level pipelining. Batch: single mp3 request, higher latency but smaller responses cache well. The tts.speak service always uses batch.",
           "tts_gain_db": "Raise the volume of spoken replies. 0 = unchanged. Use this if Mistral's voice is too quiet next to other voices. Loud parts are limited softly, so very high values can sound squashed."
         }

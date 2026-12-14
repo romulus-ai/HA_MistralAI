@@ -23,9 +23,15 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import MistralConfigEntry
+from ._context_bias import async_home_names, build_context_bias
 from .api import describe_error, read_json
 from .const import (
+    CONF_STT_CONTEXT_HOME,
+    CONF_STT_CONTEXT_LIMIT,
+    CONF_STT_CONTEXT_TERMS,
     CONF_STT_MODEL,
+    DEFAULT_STT_CONTEXT_HOME,
+    DEFAULT_STT_CONTEXT_LIMIT,
     DEFAULT_STT_MODEL,
 )
 from .entity import STT_DEVICE, MistralEntity
@@ -132,6 +138,7 @@ class MistralSTTEntity(MistralEntity, SpeechToTextEntity):
         # Language is set in the Voice Assistants dialog; empty = auto-detect
         lang_code = (metadata.language or "").strip()
         model = self._entry.options.get(CONF_STT_MODEL, DEFAULT_STT_MODEL)
+        context_bias = self._context_bias()
 
         _LOGGER.debug(
             "STT: %d bytes PCM — rate=%s channels=%s bits=%s lang=%s model=%s",
@@ -163,11 +170,15 @@ class MistralSTTEntity(MistralEntity, SpeechToTextEntity):
             form.add_field("model", model)
             if lang_code:
                 form.add_field("language", lang_code)
+            for term in context_bias:
+                form.add_field("context_bias", term)
             return form
 
         try:
             # Multipart: the client sends only the Authorization header.
-            async with self._client.transcribe(build_form, model=model) as resp:
+            async with self._client.transcribe(
+                build_form, model=model, context_bias=len(context_bias)
+            ) as resp:
                 result = await read_json(resp)
 
         except HomeAssistantError as err:
@@ -184,6 +195,33 @@ class MistralSTTEntity(MistralEntity, SpeechToTextEntity):
 
         _LOGGER.debug("Voxtral transcription: %s", text)
         return SpeechResult(text, SpeechResultState.SUCCESS)
+
+    def _context_bias(self) -> list[str]:
+        """The user's own terms, then names from the home if switched on."""
+        opts = self._entry.options
+        home: list[str] = []
+        if opts.get(CONF_STT_CONTEXT_HOME, DEFAULT_STT_CONTEXT_HOME):
+            try:
+                home = async_home_names(self.hass)
+            except Exception:  # pylint: disable=broad-except
+                # The names only help; they must never cost the transcription.
+                _LOGGER.warning(
+                    "STT: could not collect the names from your home; "
+                    "sending the request without them",
+                    exc_info=True,
+                )
+        terms, left_out = build_context_bias(
+            opts.get(CONF_STT_CONTEXT_TERMS, []),
+            home,
+            int(opts.get(CONF_STT_CONTEXT_LIMIT, DEFAULT_STT_CONTEXT_LIMIT)),
+        )
+        if terms:
+            _LOGGER.debug(
+                "STT: %d context bias entries, %d left out over the limit",
+                len(terms),
+                left_out,
+            )
+        return terms
 
 
 def _pcm_to_wav(

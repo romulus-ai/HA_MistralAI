@@ -6,6 +6,13 @@ Versions before 2026.05 used `vX.Y.Z` numbering; from 2026.05 on the format is `
 
 
 ### Unreleased
+
+---
+
+### 2026.12.01 — 2026-12-14
+- **Changed:** the minimum Home Assistant version is now **2026.10.0** (Python 3.14). CI tests only against 2026.10.
+- **Added:** German translation. The setup and options dialogs, the repair notifications and the spoken error messages are now also in German (a voice assistant set to German speaks the errors in German).
+- **Added:** context bias for speech recognition: Voxtral can be told which words to expect, so names come out spelled right. Three new options in the second step: *own terms* (one word, name or short sentence per entry), *use names from my home* (off by default; the entities exposed to Assist with their aliases, and their areas and floors) and *maximum terms* (default 100, up to 1000, for all terms together; own terms come first). The help text of *maximum terms* shows the current numbers (own terms, names from the home, free places, left out), so you can see whether own terms still fit before switching the home names on. The diagnostics download shows only the number of own terms. A failed transcription names the number of terms in the log. Closes #60.
 - **Added:** a *Speech-to-text model* choice in the first options step, next to the AI model: Voxtral Mini Transcribe 3 (`voxtral-mini-transcribe-3-0`, the default; existing setups keep it) or Voxtral Small Transcribe 3 (`voxtral-small-transcribe-3-0`, more accurate, slightly pricier, a preview model at Mistral). The Mistral AI STT device shows the chosen model, and a failed transcription names it in the log. Text-to-speech has no model choice: Voxtral TTS 3 (`voxtral-mini-tts-3-0`) is Mistral's only speech generation model. Closes #86.
 - **Docs:** the README model table no longer has a *Free tier* column: the free API tier no longer exists.
 - **Docs:** the README now opens with a notice that Mistral's Free plan has no API access since November 2026. On that plan every request fails with HTTP 429 (code 1300), which the integration reports as *"temporarily overloaded"*. A new section, *Mistral account and billing*, gives the steps: credits, pay-as-you-go, a key test, and *Reconfigure*. It also explains why the Limits page and the Studio playground look fine anyway.

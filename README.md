@@ -9,7 +9,7 @@
   <p><em>⚠️ Please note this is not an officially supported integration and is not affiliated with Mistral AI in any way.</em></p>
 
   [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge)](https://github.com/hacs/integration)
-  [![HA Version](https://img.shields.io/badge/Home%20Assistant-2025.10%2B-blue?style=for-the-badge&logo=home-assistant)](https://www.home-assistant.io/)
+  [![HA Version](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-blue?style=for-the-badge&logo=home-assistant)](https://www.home-assistant.io/)
   [![Mistral AI](https://img.shields.io/badge/Mistral%20AI-Powered-orange?style=for-the-badge)](https://mistral.ai/)
   [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
   [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/SnarfNL)
@@ -96,8 +96,8 @@ This integration makes **Mistral AI** available as a fully-featured conversation
 
 | Requirement | Minimum version |
 |---|---|
-| Home Assistant Core | 2025.10 |
-| Python | 3.13 |
+| Home Assistant Core | 2026.10 |
+| Python | 3.14 |
 | Mistral AI account with pay-as-you-go and credits + API key | — (see [Mistral account and billing](#mistral-account-and-billing)) |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -224,6 +224,9 @@ Click the integration → **Configure** to change settings.
 | **Web search** | Off | Allow the AI to search the web (Beta) |
 | **Web search routing** | `Let the model decide` | How web search is triggered — see below |
 | **Web search trigger phrases** | *(empty)* | Optional phrases that force a web search — see below |
+| **Speech recognition: own terms** | *(empty)* | Words or short sentences speech recognition should expect — see [Context bias](#context-bias-names-and-terms) |
+| **Speech recognition: use names from my home** | Off | Also send the names Assist knows (entities, aliases, areas, floors) |
+| **Speech recognition: maximum terms** | `100` | Upper limit for all terms together (1–1000) |
 | **TTS mode** | `Streaming` | `Streaming` (SSE WAV with sentence-level pipelining) or `Batch` (single MP3 request) |
 ### Available models
 
@@ -399,6 +402,33 @@ The **Mistral AI STT** device shows the model in use. If speech recognition fail
 after switching, check the log (it names the model) and switch back to Mini.
 Text-to-speech has no model choice: Voxtral TTS 3 is Mistral's only speech
 generation model.
+
+### Context bias (names and terms)
+
+Voxtral can be told which words to expect, so names such as *Hue Go* or *Kinderzimmer*
+come out spelled right. Set it under **Configure** (second step):
+
+- **Own terms:** one word, name or short sentence per entry, for example
+  `Nachtlicht`, `Hue Go` or `Voice commands for a smart home`.
+- **Use names from my home:** also sends the names Assist knows: the entities exposed
+  to Assist and their aliases, and the areas and floors they are in.
+- **Maximum terms** (default 100): applies to all terms together. Your own terms come
+  first, then aliases, areas, floors and finally entity names; whatever is over the
+  limit is left out. The help text of this field shows the current numbers: your own
+  terms, the names from your home (counted even while that option is off), and how many
+  places are free or left out. They come from the saved settings, so open the options
+  again after saving to see the new numbers.
+
+Things to know:
+
+- Context bias favours these words but does not force them. Too many terms can make
+  wrong matches more likely, so start small and only add words that are often misheard.
+- Mistral has no fixed limit on the number of terms, but they share the model's room
+  with the audio. A request that is too long fails with HTTP 400; the log then shows
+  `context_bias=<number>`. Lower the maximum if that happens.
+- The terms and names are sent to Mistral with **every** speech recognition request.
+  The diagnostics download shows only how many own terms there are, not the terms.
+- The debug log shows how many terms were sent and how many were left out.
 
 ### Setting STT language
 

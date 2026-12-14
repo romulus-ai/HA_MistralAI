@@ -244,7 +244,7 @@ def _tool_result_to_json(res: conversation.ToolResultContent) -> str:
     ``ToolResultContent.result``, an ``llm.ToolResult`` holding ``data`` and an
     ``error`` flag. The old attribute is a deprecated shim that logs a warning
     on every access and is removed in HA 2027.11, so it is only read on older
-    HA versions that have no ``result`` (the minimum in hacs.json is 2025.10).
+    HA versions that have no ``result`` (before 2026.10, now the minimum).
 
     On 2026.10+ the result is sent as ``{"data": ..., "error": ...}``, the same
     shape HA core's own chat-completions integrations (Ollama, OpenRouter) use,

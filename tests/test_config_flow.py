@@ -5,6 +5,9 @@ from unittest.mock import patch
 
 import pytest
 from homeassistant import config_entries
+from homeassistant.components.homeassistant.exposed_entities import (
+    async_expose_entity,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -372,6 +375,102 @@ async def test_unknown_stt_model_is_refused(
         await hass.config_entries.options.async_configure(
             result["flow_id"],
             {"model": "ministral-8b-latest", "stt_model": "voxtral-mini-2602"},
+        )
+
+
+CONTEXT_FIELDS = {"stt_context_terms", "stt_context_home", "stt_context_limit"}
+
+
+def _suggested(result, name: str):
+    for key in result["data_schema"].schema:
+        if str(key) == name:
+            return (key.description or {}).get("suggested_value")
+    raise KeyError(name)
+
+
+async def test_context_bias_fields_and_defaults(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
+    result = await _options(hass, setup_integration, "ministral-8b-latest")
+    assert CONTEXT_FIELDS <= _fields(result)
+    assert _suggested(result, "stt_context_terms") == []
+    assert _default(result, "stt_context_home") is False
+    assert _default(result, "stt_context_limit") == 100
+
+
+async def test_context_bias_is_saved_and_shown_again(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
+    entry = setup_integration
+    await _options(
+        hass,
+        entry,
+        "ministral-8b-latest",
+        {
+            "stt_context_terms": ["Nachtlicht", "Hue Go"],
+            "stt_context_home": True,
+            "stt_context_limit": 250,
+        },
+    )
+    await hass.async_block_till_done()
+    assert entry.options["stt_context_terms"] == ["Nachtlicht", "Hue Go"]
+    assert entry.options["stt_context_home"] is True
+    assert entry.options["stt_context_limit"] == 250
+    result = await _options(hass, entry, "ministral-8b-latest")
+    assert _suggested(result, "stt_context_terms") == ["Nachtlicht", "Hue Go"]
+    assert _default(result, "stt_context_home") is True
+    assert _default(result, "stt_context_limit") == 250
+
+
+async def test_emptied_context_terms_stay_empty(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
+    """The frontend leaves an emptied list out; the old terms must not return."""
+    entry = setup_integration
+    await _set_options(hass, entry, stt_context_terms=["Nachtlicht"])
+    await _options(hass, entry, "ministral-8b-latest", {})
+    await hass.async_block_till_done()
+    assert "stt_context_terms" not in entry.options
+
+
+async def test_context_bias_counts_are_shown(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
+    """Home names count even while that option is off: room for own terms."""
+    hass.states.async_set("light.lamp", "on", {"friendly_name": "Leselampe"})
+    async_expose_entity(hass, "conversation", "light.lamp", True)
+    await _set_options(
+        hass, setup_integration, stt_context_terms=["Nachtlicht"], stt_context_limit=1
+    )
+    result = await _options(hass, setup_integration, "ministral-8b-latest")
+    assert result["description_placeholders"] == {
+        "own_terms": "1",
+        "home_names": "1",
+        "total_terms": "2",
+        "limit": "1",
+        "free_terms": "0",
+        "left_out_terms": "1",
+    }
+
+
+async def test_context_bias_counts_with_defaults(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
+    result = await _options(hass, setup_integration, "ministral-8b-latest")
+    placeholders = result["description_placeholders"]
+    assert placeholders["own_terms"] == "0"
+    assert placeholders["limit"] == "100"
+    assert placeholders["left_out_terms"] == "0"
+
+
+@pytest.mark.parametrize("limit", [0, 1001])
+async def test_context_limit_outside_the_range_is_refused(
+    hass: HomeAssistant, setup_integration: MockConfigEntry, limit: int
+) -> None:
+    result = await _options(hass, setup_integration, "ministral-8b-latest")
+    with pytest.raises(InvalidData):
+        await hass.config_entries.options.async_configure(
+            result["flow_id"], {"stt_context_limit": limit}
         )
 
 
