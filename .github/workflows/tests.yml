@@ -9,39 +9,23 @@ permissions:
 
 jobs:
   tests:
-    name: Tests (HA ${{ matrix.ha }})
+    name: Tests (HA 2026.10)
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - ha: "2025.10 (minimum)"
-            python: "3.13"
-            requirements: requirements_test_min.txt
-            latest: false
-          - ha: "2026.9 (latest)"
-            python: "3.14"
-            requirements: requirements_test.txt
-            latest: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python }}
+          python-version: "3.14"
       - name: Install dependencies
         run: |
-          python -m pip install -r ${{ matrix.requirements }}
+          python -m pip install -r requirements_test.txt
           python scripts/component_requirements.py > requirements_components.txt
           python -m pip install -r requirements_components.txt
       - name: Ruff (lint)
         run: ruff check .
       - name: Mypy
-        if: matrix.latest
         run: mypy
-      - name: Pytest
-        run: pytest tests
-      - name: Coverage gates
-        if: matrix.latest
+      - name: Pytest with coverage gates
         run: |
           pytest --cov --cov-report=term-missing --cov-fail-under=90
           coverage report --include="*/config_flow.py" --fail-under=100

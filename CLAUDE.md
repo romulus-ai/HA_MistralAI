@@ -36,7 +36,7 @@ mypy                # must pass
 ```
 
 HA's test runner needs Linux or macOS; on Windows the tests run in CI.
-CI (GitHub Actions) runs hassfest, HACS validation, ruff, mypy and pytest on every PR, against the minimum (2025.10) and the latest HA version.
+CI (GitHub Actions) runs hassfest, HACS validation, ruff, mypy and pytest on every PR, against HA 2026.10 (the minimum in hacs.json).
 
 ## Workflow rules
 
@@ -63,7 +63,7 @@ Write it in English, with: the problem, what changed (plain language, no jargon)
 - API keys are checked with `MistralClient.validate_key()` (setup, config flow, reauth, reconfigure), which runs before the entry's runtime data exists; no code calls the session directly. It catches `(aiohttp.ClientError, TimeoutError)` — aiohttp raises `TimeoutError`, which is not a `ClientError`.
 - Never log or format an aiohttp exception with `%r` or `!r`: the repr of `ClientResponseError` contains the request headers, including the API key. Use `describe_error(err)`.
 - Never put raw API response bodies in errors shown to users; log them instead.
-- Target Python 3.13 and the minimum HA version in hacs.json.
+- Target Python 3.14 and the minimum HA version in hacs.json (2026.10). Do not add compatibility code for older HA versions.
 
 ## Hard-won HA / Mistral facts (do not "fix" these)
 

@@ -9,7 +9,7 @@
   <p><em>⚠️ Please note this is not an officially supported integration and is not affiliated with Mistral AI in any way.</em></p>
 
   [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge)](https://github.com/hacs/integration)
-  [![HA Version](https://img.shields.io/badge/Home%20Assistant-2025.10%2B-blue?style=for-the-badge&logo=home-assistant)](https://www.home-assistant.io/)
+  [![HA Version](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-blue?style=for-the-badge&logo=home-assistant)](https://www.home-assistant.io/)
   [![Mistral AI](https://img.shields.io/badge/Mistral%20AI-Powered-orange?style=for-the-badge)](https://mistral.ai/)
   [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
   [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/SnarfNL)
@@ -96,8 +96,8 @@ This integration makes **Mistral AI** available as a fully-featured conversation
 
 | Requirement | Minimum version |
 |---|---|
-| Home Assistant Core | 2025.10 |
-| Python | 3.13 |
+| Home Assistant Core | 2026.10 |
+| Python | 3.14 |
 | Mistral AI account with pay-as-you-go and credits + API key | — (see [Mistral account and billing](#mistral-account-and-billing)) |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
