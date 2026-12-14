@@ -25,3 +25,6 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
+          # This fork is installed as a custom repository; issues and topics
+          # only matter for the default HACS store.
+          ignore: issues topics
