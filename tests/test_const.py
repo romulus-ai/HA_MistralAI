@@ -94,6 +94,44 @@ class AgentCapableModelsTests(unittest.TestCase):
         self.assertIn("mistral-medium-latest", C.AGENT_CAPABLE_MODELS)
         self.assertIn("mistral-large-latest", C.AGENT_CAPABLE_MODELS)
 
+    def test_includes_mistral_5(self) -> None:
+        self.assertIn("mistral-5-nano", C.AGENT_CAPABLE_MODELS)
+        self.assertIn("mistral-5-flash", C.AGENT_CAPABLE_MODELS)
+
+
+class AudioModelsTests(unittest.TestCase):
+    """Voxtral 3.1 is offered; the defaults stay on 3.0 for existing setups."""
+
+    def test_stt_models(self) -> None:
+        self.assertEqual(C.DEFAULT_STT_MODEL, "voxtral-mini-transcribe-3-0")
+        self.assertEqual(
+            C.STT_MODELS,
+            [
+                "voxtral-mini-transcribe-3-0",
+                "voxtral-small-transcribe-3-0",
+                "voxtral-mini-transcribe-3-1",
+                "voxtral-small-transcribe-3-1",
+            ],
+        )
+
+    def test_tts_models(self) -> None:
+        self.assertEqual(C.DEFAULT_TTS_MODEL, "voxtral-mini-tts-3-0")
+        self.assertEqual(C.TTS_MODELS, ["voxtral-mini-tts-3-0", "voxtral-mini-tts-3-1"])
+
+
+class ChatModelsTests(unittest.TestCase):
+    def test_mistral_5_is_offered_and_medium_no_longer(self) -> None:
+        self.assertIn("mistral-5-nano", C.CHAT_MODELS)
+        self.assertIn("mistral-5-flash", C.CHAT_MODELS)
+        self.assertNotIn("mistral-medium-latest", C.CHAT_MODELS)
+
+    def test_mistral_small_comes_before_the_preview_models(self) -> None:
+        """A retired mistral-* model is replaced by the first of its family."""
+        self.assertLess(
+            C.CHAT_MODELS.index("mistral-small-latest"),
+            C.CHAT_MODELS.index("mistral-5-nano"),
+        )
+
 
 class ApiConstantsTests(unittest.TestCase):
     def test_api_base_uses_https(self) -> None:
@@ -118,6 +156,8 @@ def test_supports_web_search() -> None:
     assert supports_web_search("mistral-small-latest")
     assert supports_web_search("mistral-medium-latest")
     assert supports_web_search("mistral-large-latest")
+    assert supports_web_search("mistral-5-nano")
+    assert supports_web_search("mistral-5-flash")
     assert not supports_web_search("ministral-14b-latest")
     assert not supports_web_search("ministral-8b-latest")
 

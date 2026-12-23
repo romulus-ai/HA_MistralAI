@@ -48,14 +48,16 @@
     "step": {
       "init": {
         "title": "Einstellungen für Mistral AI Conversation",
-        "description": "Wähle zuerst die Modelle. Der nächste Schritt zeigt die Einstellungen für das KI-Modell; die Websuche wird nur für Modelle angeboten, die sie unterstützen (Mistral Small, Medium und Large).",
+        "description": "Wähle zuerst die Modelle. Die Listen zeigen die Modelle deines Mistral-Kontos (und deiner Region), neue Mistral-Modelle erscheinen hier also ohne Update. Der nächste Schritt zeigt die Einstellungen für das KI-Modell; die Websuche wird nur für Modelle angeboten, die sie unterstützen (Mistral Small, Large und Mistral 5).",
         "data": {
           "model": "KI-Modell",
-          "stt_model": "Spracherkennungsmodell"
+          "stt_model": "Spracherkennungsmodell",
+          "tts_model": "Sprachausgabemodell"
         },
         "data_description": {
-          "model": "Welches Mistral-Modell verwendet wird. Ministral-8b wird für Befehle im Smart Home empfohlen: schnell, günstig und gut darin, Anweisungen zu befolgen. Ministral-14b ist neu (Dez. 2025) und das stärkste der kleinen Edge-Modelle. Hinweis: Mit einem kostenlosen API-Schlüssel (Free/Experiment) stoßen vor allem die teureren Modelle (Medium, Large) an Ratenlimits oder werden abgelehnt – siehe den Hinweis bei jedem Modell unten.",
-          "stt_model": "Welches Voxtral-Modell Sprache in Text umwandelt, wenn Mistral AI STT in einem Sprachassistenten genutzt wird. Voxtral Mini Transcribe 3 ist schnell und günstig. Voxtral Small Transcribe 3 ist genauer, etwas teurer und bei Mistral noch ein Vorschaumodell."
+          "model": "Welches Mistral-Modell verwendet wird. Ministral-8b wird für Befehle im Smart Home empfohlen: schnell, günstig und gut darin, Anweisungen zu befolgen. Ministral-14b ist neu (Dez. 2025) und das stärkste der kleinen Edge-Modelle. Hinweis: Mit einem kostenlosen API-Schlüssel (Free/Experiment) stoßen vor allem die teureren Modelle (Medium, Large) an Ratenlimits oder werden abgelehnt – siehe den Hinweis bei jedem Modell unten. Die Liste zeigt die Chat-Modelle deines Mistral-Kontos, die Home Assistant steuern können (Tools); Modelle ohne Beschreibung erscheinen mit ihrer Mistral-ID. Mistral 5 Nano und Flash sind neu (Dez. 2026) und bei Mistral noch eine Vorschau.",
+          "stt_model": "Welches Voxtral-Modell Sprache in Text umwandelt, wenn Mistral AI STT in einem Sprachassistenten genutzt wird. Voxtral Mini Transcribe 3 ist schnell und günstig. Voxtral Small Transcribe 3 ist genauer und etwas teurer. Voxtral 3.1 (Dezember 2026) ist die neuere Generation, mit 54 Sprachen. Mistral führt alle Voxtral-3-Modelle noch als Vorschau.",
+          "tts_model": "Welches Voxtral-Modell die Antworten spricht. Voxtral Mini TTS 3 ist der Standard. Voxtral Mini TTS 3.1 (Dezember 2026, Vorschau) spricht 39 Sprachen und hat 7 weitere Standardstimmen. Funktioniert eine Stimme nach dem Wechsel nicht mehr, wähle eine andere Stimme oder wechsle zurück. Das Gerät Mistral AI TTS zeigt das verwendete Modell."
         }
       },
       "settings": {
@@ -79,7 +81,7 @@
           "llm_hass_api": "Wähle, welche Home-Assistant-APIs die KI zum Steuern deiner Geräte nutzen darf. „Assist“ stellt dieselben Entitäten bereit wie der eingebaute Sprachassistent.",
           "temperature": "0 = immer gleich, 1 = kreativ. Bereich bei Mistral: 0,0–1,0.",
           "max_tokens": "Maximale Länge der KI-Antwort in Tokens.",
-          "web_search": "Wenn aktiviert, kann die KI im Web nach aktuellen Informationen suchen. Nutzt die Conversations-API von Mistral (Beta). Benötigt ein Modell, das Agents unterstützt (mistral-small-latest, mistral-medium-latest oder mistral-large-latest). Siehe „Websuche-Steuerung“ unten – die Option „Immer suchen“ schickt jede Anfrage über die langsamere Conversations-API und schaltet für diese Anfragen die Gerätesteuerung ab.",
+          "web_search": "Wenn aktiviert, kann die KI im Web nach aktuellen Informationen suchen. Nutzt die Conversations-API von Mistral (Beta). Benötigt ein Modell, das Agents unterstützt (mistral-small-latest, mistral-large-latest, mistral-5-nano oder mistral-5-flash; mistral-medium-latest, bis Mistral es abschaltet). Siehe „Websuche-Steuerung“ unten – die Option „Immer suchen“ schickt jede Anfrage über die langsamere Conversations-API und schaltet für diese Anfragen die Gerätesteuerung ab.",
           "web_search_mode": "„Das Modell entscheiden lassen“ (empfohlen): Die KI sucht nur, wenn sie es für nötig hält, und kann in derselben Anfrage weiter deine Geräte steuern. „Immer suchen“: Jede Anfrage läuft über die Conversations-API – langsamer, und die Gerätesteuerung funktioniert dann nicht.",
           "web_search_trigger": "Optional. Durch Kommas getrennte Ausdrücke, zum Beispiel „suche nach, schau nach, google“. Wenn gesetzt, haben sie Vorrang vor der Steuerung: Nur Befehle, die mit einem dieser Ausdrücke beginnen, suchen im Web (der Ausdruck selbst wird aus der Suchanfrage entfernt), alle anderen Befehle suchen nie. Leer lassen, damit die Steuerung entscheidet.",
           "stt_context_terms": "Optional. Wörter, Namen oder kurze Sätze, die die Spracherkennung erwarten und richtig schreiben soll, ein Eintrag pro Begriff. Beispiele: Kinderzimmer, Nachtlicht, Hue Go oder ein Satz wie „Sprachbefehle für ein Smart Home“. Sie werden vor den Namen aus deinem Zuhause gesendet. Füge nur Begriffe hinzu, die oft falsch verstanden werden: Eine lange Liste kann Fehlerkennungen begünstigen.",
@@ -110,14 +112,24 @@
         "ministral-8b-latest": "Ministral 8B – empfohlen für HA (gut für Free-Tier)",
         "ministral-14b-latest": "Ministral 14B – neu, stärkstes kleines Modell (gut für Free-Tier)",
         "mistral-small-latest": "Mistral Small – ausgewogen zwischen Tempo und Qualität (gut für Free-Tier)",
-        "mistral-medium-latest": "Mistral Medium – nötig für die Websuche; ⚠️ kostenpflichtig, mit kostenlosen API-Schlüsseln oft ratenlimitiert",
+        "mistral-5-nano": "Mistral 5 Nano – neu (Dez. 2026), schnell und günstig, kann im Web suchen (Vorschau)",
+        "mistral-5-flash": "Mistral 5 Flash – neu (Dez. 2026), stärker, trotzdem günstig, kann im Web suchen (Vorschau)",
+        "mistral-medium-latest": "Mistral Medium – ⚠️ von Mistral abgekündigt, wird am 30. April 2027 abgeschaltet; wechsle zu Mistral Large",
         "mistral-large-latest": "Mistral Large – am leistungsfähigsten; ⚠️ kostenpflichtig, mit kostenlosen API-Schlüsseln oft ratenlimitiert"
       }
     },
     "stt_model": {
       "options": {
         "voxtral-mini-transcribe-3-0": "Voxtral Mini Transcribe 3 – schnell und günstig (empfohlen)",
-        "voxtral-small-transcribe-3-0": "Voxtral Small Transcribe 3 – am genauesten, etwas teurer (Vorschau)"
+        "voxtral-small-transcribe-3-0": "Voxtral Small Transcribe 3 – am genauesten, etwas teurer (Vorschau)",
+        "voxtral-mini-transcribe-3-1": "Voxtral Mini Transcribe 3.1 – neuer, schnell und günstig, 54 Sprachen (Vorschau)",
+        "voxtral-small-transcribe-3-1": "Voxtral Small Transcribe 3.1 – neuer, am genauesten, 54 Sprachen (Vorschau)"
+      }
+    },
+    "tts_model": {
+      "options": {
+        "voxtral-mini-tts-3-0": "Voxtral Mini TTS 3 (empfohlen)",
+        "voxtral-mini-tts-3-1": "Voxtral Mini TTS 3.1 – neuer, 39 Sprachen, 43 Standardstimmen (Vorschau)"
       }
     },
     "api_region": {
