@@ -6,6 +6,15 @@ Versions before 2026.05 used `vX.Y.Z` numbering; from 2026.05 on the format is `
 
 
 ### Unreleased
+- **Added:** the Mistral 5 models, released 2026-12-17, are now selectable in the model picker: `mistral-5-nano` (95B/6.7B-active MoE, built for latency- and cost-sensitive workloads) and `mistral-5-flash` (422B/24B-active MoE, agentic and coding). Both support function calling and the Conversations API, so web search works with them. Capabilities verified against docs.mistral.ai on 2026-12-18. Refs #65 (a dynamic model list would make entries like this one unnecessary).
+- **Changed:** when a retired `mistral-*` model has no available `-latest` alias of the same name,
+  the repair suggestion now proposes `mistral-5-nano` first (it precedes `mistral-small-latest` in
+  the model list) instead of `mistral-small-latest`.
+- **Added:** the model dropdowns in the options now show the models of your Mistral account and region. The integration asks Mistral for them (`GET /v1/models`, free of charge) when the options open, so new Mistral models appear without an update of the integration. Each model is listed once (aliases such as `mistral-small-2603` and `mistral-small-latest` are one entry); the recommended models come first with a description, other models are shown by their Mistral ID. Chat models must support tool use (needed to control Home Assistant); deprecated and archived models and realtime-only speech models are left out. The model in use always stays in the list. If Mistral cannot be reached, the last fetched list is used, otherwise the built-in list.
+- **Added:** Voxtral 3.1 speech recognition: Voxtral Mini Transcribe 3.1 (`voxtral-mini-transcribe-3-1`) and Voxtral Small Transcribe 3.1 (`voxtral-small-transcribe-3-1`), a Public Preview with 54 languages. The default stays Voxtral Mini Transcribe 3.
+- **Added:** a *Text-to-speech model* choice in the first options step: Voxtral Mini TTS 3 (`voxtral-mini-tts-3-0`, the default; existing setups keep it) or Voxtral Mini TTS 3.1 (`voxtral-mini-tts-3-1`, a Public Preview with 39 languages and 43 preset voices). The Mistral AI TTS device shows the chosen model, and a failed speech request names the model in the log.
+- **Changed:** Mistral Medium (`mistral-medium-latest`) is no longer offered for new choices: Mistral deprecated it on 31 October 2026 and retires it on 30 April 2027, and recommends Mistral Large 4 instead. Setups that use it keep it, with web search, until then; the retired-model repair then offers a switch.
+- **Docs:** the README model table now names Mistral Large 4 and marks Mistral Medium as deprecated; the speech-to-text and text-to-speech sections list the Voxtral 3.1 models.
 
 ---
 
