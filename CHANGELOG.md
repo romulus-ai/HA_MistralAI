@@ -6,6 +6,10 @@ Versions before 2026.05 used `vX.Y.Z` numbering; from 2026.05 on the format is `
 
 
 ### Unreleased
+
+---
+
+### 2026.12.02 — 2026-12-23
 - **Added:** the model dropdowns in the options now show the models of your Mistral account and region. The integration asks Mistral for them (`GET /v1/models`, free of charge) when the options open, so new Mistral models appear without an update of the integration. Each model is listed once (aliases such as `mistral-small-2603` and `mistral-small-latest` are one entry); the recommended models come first with a description, other models are shown by their Mistral ID. Chat models must support tool use (needed to control Home Assistant); deprecated and archived models and realtime-only speech models are left out. The model in use always stays in the list. If Mistral cannot be reached, the last fetched list is used, otherwise the built-in list.
 - **Added:** Mistral 5 Nano (`mistral-5-nano`) and Mistral 5 Flash (`mistral-5-flash`), released by Mistral in December 2026 as a Public Preview, in the AI model list. Both support web search.
 - **Added:** Voxtral 3.1 speech recognition: Voxtral Mini Transcribe 3.1 (`voxtral-mini-transcribe-3-1`) and Voxtral Small Transcribe 3.1 (`voxtral-small-transcribe-3-1`), a Public Preview with 54 languages. The default stays Voxtral Mini Transcribe 3.
